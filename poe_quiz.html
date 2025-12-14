@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Викторина по Эдгару По</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #1e1e2f;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.quiz-box {
+  background: #2b2b40;
+  padding: 20px;
+  width: 90%;
+  max-width: 520px;
+  border-radius: 10px;
+}
+h1 {
+  text-align: center;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.answer {
+  background: #444;
+  color: white;
+}
+.answer.correct {
+  background: #2ecc71;
+}
+.answer.wrong {
+  background: #e74c3c;
+}
+#next {
+  background: #00aaff;
+  color: white;
+  display: none;
+}
+#feedback {
+  margin-top: 10px;
+  font-weight: bold;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-box">
+  <h1>Эдгар Аллан По</h1>
+  <p id="progress"></p>
+  <h3 id="question"></h3>
+  <div id="answers"></div>
+  <div id="feedback"></div>
+  <button id="next" onclick="nextQuestion()">Далее</button>
+</div>
+
+<script>
+const quiz = [
+  {
+    question: "В каком году родился Эдгар Аллан По?",
+    answers: ["1805", "1809", "1812", "1820"],
+    correct: 1
+  },
+  {
+    question: "Самое известное стихотворение По?",
+    answers: ["Аннабель Ли", "Колокол", "Ворон", "Лигейя"],
+    correct: 2
+  },
+  {
+    question: "Первый детективный рассказ в мире?",
+    answers: ["Золотой жук", "Чёрный кот", "Убийство на улице Морг", "Падение дома Ашеров"],
+    correct: 2
+  },
+  {
+    question: "Главная тема творчества По?",
+    answers: ["Природа", "Любовь", "Смерть и безумие", "История"],
+    correct: 2
+  },
+  {
+    question: "Главный герой-сыщик у По?",
+    answers: ["Шерлок Холмс", "Огюст Дюпен", "Геркулес Пуаро", "Родион Раскольников"],
+    correct: 1
+  },
+  {
+    question: "Какое направление связано с творчеством По?",
+    answers: ["Реализм", "Романтизм", "Готика", "Классицизм"],
+    correct: 2
+  },
+  {
+    question: "Что символизирует ворон?",
+    answers: ["Надежду", "Свободу", "Вечную утрату", "Любовь"],
+    correct: 2
+  },
+  {
+    question: "От чьего лица чаще ведётся повествование?",
+    answers: ["От автора", "От третьего лица", "От первого лица", "От наблюдателя"],
+    correct: 2
+  },
+  {
+    question: "Какой рассказ связан с темой безумия?",
+    answers: ["Золотой жук", "Сердце-обличитель", "Маска Красной смерти", "Лигейя"],
+    correct: 1
+  },
+  {
+    question: "На какой жанр По повлиял больше всего?",
+    answers: ["Роман", "Драма", "Детектив", "Комедия"],
+    correct: 2
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+  answered = false;
+  document.getElementById("feedback").innerText = "";
+  document.getElementById("next").style.display = "none";
+  document.getElementById("progress").innerText =
+    `Вопрос ${current + 1} из ${quiz.length}`;
+  document.getElementById("question").innerText = quiz[current].question;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  quiz[current].answers.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = answer;
+    btn.className = "answer";
+    btn.onclick = () => selectAnswer(btn, index);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(button, index) {
+  if (answered) return;
+  answered = true;
+
+  const buttons = document.querySelectorAll(".answer");
+
+  buttons.forEach((btn, i) => {
+    if (i === quiz[current].correct) {
+      btn.classList.add("correct");
+    }
+    if (i === index && i !== quiz[current].correct) {
+      btn.classList.add("wrong");
+    }
+    btn.disabled = true;
+  });
+
+  if (index === quiz[current].correct) {
+    score++;
+    document.getElementById("feedback").innerText = "✔ Правильный ответ!";
+  } else {
+    document.getElementById("feedback").innerText =
+      "✖ Неправильно. Правильный ответ выделен зелёным.";
+  }
+
+  document.getElementById("next").style.display = "block";
+}
+
+function nextQuestion() {
+  current++;
+  if (current < quiz.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.querySelector(".quiz-box").innerHTML = `
+    <div style="text-align:center">
+      <h2>Результат</h2>
+      <p>Правильных ответов: ${score} из ${quiz.length}</p>
+      <p>${score >= 8 ? "Отлично!" : score >= 5 ? "Хорошо!" : "Попробуй ещё раз!"}</p>
+    </div>
+  `;
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
